@@ -413,3 +413,4 @@ FodyWeavers.xsd
 *.png
 !README.md
 !**/README.md
+.qpanda/

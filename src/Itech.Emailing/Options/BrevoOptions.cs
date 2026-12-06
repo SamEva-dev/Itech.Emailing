@@ -23,6 +23,8 @@ public sealed class BrevoOptions
     public string SmtpUsername { get; set; } = string.Empty;
     public string SmtpPassword { get; set; } = string.Empty;
     public bool SmtpUseTls { get; set; } = true;
+    // Opt-in strict TLS; existing consumers retain their previous behavior.
+    public bool SmtpRequireTls { get; set; } = false;
 
     // Webhook token (Brevo UI: "Token" auth method)
     public string WebhookToken { get; set; } = string.Empty;

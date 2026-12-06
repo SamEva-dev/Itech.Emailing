@@ -19,7 +19,7 @@ public sealed class EmailIdempotencyTests
         var configuration = new ConfigurationBuilder().Build();
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddItechEmailing(configuration, db => db.UseSqlite($"Data Source={file}"));
+        services.AddItechEmailing(configuration, db => db.UseSqlite($"Data Source={file};Pooling=False"));
         var provider = services.BuildServiceProvider();
         await using (var scope = provider.CreateAsyncScope())
             await scope.ServiceProvider.GetRequiredService<EmailingDbContext>().Database.EnsureCreatedAsync();

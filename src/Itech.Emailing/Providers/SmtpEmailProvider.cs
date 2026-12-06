@@ -74,7 +74,7 @@ internal sealed class SmtpEmailProvider : IEmailProvider
             using var client = new SmtpClient();
 
             // TLS control
-            var socketOption = _opt.SmtpUseTls
+            var socketOption = _opt.SmtpRequireTls ? SecureSocketOptions.StartTls : _opt.SmtpUseTls
                 ? SecureSocketOptions.StartTlsWhenAvailable
                 : SecureSocketOptions.None;
 
@@ -85,7 +85,7 @@ internal sealed class SmtpEmailProvider : IEmailProvider
                 await client.AuthenticateAsync(_opt.SmtpUsername, _opt.SmtpPassword, ct);
             }
 
-            await client.SendAsync(message, ct);
+            await client.SendAsync(new SmtpSendRequest(message), ct);
             await client.DisconnectAsync(true, ct);
 
             // SMTP doesn't give a provider message-id; we use a local marker
