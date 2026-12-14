@@ -1,12 +1,10 @@
 name: Publish NuGet
 
 on:
-  push:
-    branches: ["main"]
   workflow_dispatch:
 
 env:
-  PACKAGE_VERSION: "3.0.0"
+  PACKAGE_VERSION: "4.0.0"
   PROJECT_PATH: "src/Itech.Emailing/Itech.Emailing.csproj"
   NUGET_SOURCE: "https://api.nuget.org/v3/index.json"
 
@@ -24,18 +22,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup .NET 9 and 10
+      - name: Setup .NET 9, 10 and 11
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Restore
         run: dotnet restore "${{ env.PROJECT_PATH }}"
 
       - name: Build
         run: dotnet build "${{ env.PROJECT_PATH }}" -c Release --no-restore
+
+      - name: Test solution
+        run: dotnet test Itech.Emailing.sln -c Release
 
       - name: Pack
         run: >-
