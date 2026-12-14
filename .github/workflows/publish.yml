@@ -1,6 +1,8 @@
 name: Publish NuGet
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 env:
@@ -11,8 +13,13 @@ env:
 permissions:
   contents: read
 
+concurrency:
+  group: nuget-publish-main
+  cancel-in-progress: false
+
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -30,14 +37,19 @@ jobs:
             10.0.x
             11.0.x
 
+      - name: Validate stable version
+        shell: bash
+        run: |
+          [[ "$PACKAGE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+
       - name: Restore
         run: dotnet restore "${{ env.PROJECT_PATH }}"
 
       - name: Build
-        run: dotnet build "${{ env.PROJECT_PATH }}" -c Release --no-restore
+        run: dotnet build "${{ env.PROJECT_PATH }}" -c Release --no-restore -p:Version=${{ env.PACKAGE_VERSION }} -p:PackageVersion=${{ env.PACKAGE_VERSION }}
 
       - name: Test solution
-        run: dotnet test Itech.Emailing.sln -c Release
+        run: dotnet test Itech.Emailing.sln -c Release -p:Version=${{ env.PACKAGE_VERSION }} -p:PackageVersion=${{ env.PACKAGE_VERSION }}
 
       - name: Pack
         run: >-

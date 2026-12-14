@@ -6,6 +6,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PACKAGE_VERSION: "4.0.0"
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -18,9 +20,9 @@ jobs:
             10.0.x
             11.0.x
       - run: dotnet restore Itech.Emailing.sln
-      - run: dotnet build Itech.Emailing.sln -c Release --no-restore
+      - run: dotnet build Itech.Emailing.sln -c Release --no-restore -p:Version=${{ env.PACKAGE_VERSION }} -p:PackageVersion=${{ env.PACKAGE_VERSION }}
       - run: dotnet test Itech.Emailing.sln -c Release --no-build --no-restore
-      - run: dotnet pack Itech.Emailing.sln -c Release --no-build --no-restore -o artifacts -p:PackageVersion=3.1.0-preview.1
+      - run: dotnet pack Itech.Emailing.sln -c Release --no-build --no-restore -o artifacts -p:Version=${{ env.PACKAGE_VERSION }} -p:PackageVersion=${{ env.PACKAGE_VERSION }}
       - uses: actions/upload-artifact@v4
         with:
           name: compatibility-packages
